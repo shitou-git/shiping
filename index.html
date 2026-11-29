@@ -3,179 +3,380 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>动画学奥数 · 37集在线播放器</title>
+<title>动画学奥数 · 37 集约课</title>
 <style>
   :root{
-    --bg:#14161a; --panel:#1e2127; --panel2:#262a32; --line:#333842;
-    --text:#eef1f5; --muted:#9aa2af; --accent:#4f8ef7; --accent2:#7cc4ff;
+    --bg:#eef3f9; --surface:#ffffff; --surface2:#f6f9fd; --border:#e3eaf3;
+    --text:#182338; --muted:#71809a; --primary:#2f6fed; --primary-soft:#e9f0ff;
+    --accent:#ff8a3d; --success:#18b07a; --shadow:0 2px 14px rgba(30,60,110,.07);
     --radius:14px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
   body{
-    font-family:"Noto Sans SC","Microsoft YaHei",-apple-system,Segoe UI,Roboto,sans-serif;
-    background:var(--bg); color:var(--text); min-height:100vh;
+    font-family:"Noto Sans SC","Microsoft YaHei",-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--text); overflow:hidden;
   }
+
+  /* ===== 顶部 ===== */
   header{
-    position:sticky; top:0; z-index:20; background:var(--panel);
-    border-bottom:1px solid var(--line); padding:14px 22px;
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    height:66px; background:var(--surface); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:20px; padding:0 26px;
   }
-  header h1{font-size:18px; font-weight:700}
-  header .meta{color:var(--muted); font-size:13px}
-  .wrap{display:grid; grid-template-columns:2.2fr 1fr; gap:18px; padding:18px 22px; max-width:1400px; margin:0 auto}
-  @media (max-width:900px){ .wrap{grid-template-columns:1fr} }
-
-  .player{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
-  video{width:100%; aspect-ratio:16/9; background:#000; display:block}
-  .player-info{padding:14px 16px}
-  .player-info .now{font-size:16px; font-weight:600; line-height:1.5}
-  .player-info .sub{color:var(--muted); font-size:13px; margin-top:4px}
-  .controls{display:flex; align-items:center; gap:10px; padding:0 16px 16px; flex-wrap:wrap}
-  button{
-    background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:10px; padding:9px 16px; font-size:14px; cursor:pointer; transition:.15s;
+  .brand{display:flex; align-items:center; gap:12px; flex-shrink:0}
+  .brand .mark{
+    width:38px; height:38px; border-radius:11px; flex-shrink:0;
+    background:linear-gradient(135deg,#2f6fed,#59a5ff); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:19px;
   }
-  button:hover{border-color:var(--accent); color:var(--accent2)}
-  button:disabled{opacity:.4; cursor:not-allowed}
-  .autoplay{margin-left:auto; display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px}
-  .autoplay input{accent-color:var(--accent); width:16px; height:16px}
+  .brand h1{font-size:17px; font-weight:750; letter-spacing:.3px}
+  .brand .sub{font-size:11.5px; color:var(--muted); margin-top:2px}
+  .progress-box{margin-left:auto; display:flex; align-items:center; gap:14px; min-width:250px}
+  .progress-box .label{font-size:12.5px; color:var(--muted); white-space:nowrap}
+  .progress-box .label b{color:var(--primary); font-size:14px}
+  .bar{height:8px; border-radius:99px; background:#e6ecf5; overflow:hidden; flex:1}
+  .bar i{display:block; height:100%; width:0; border-radius:99px;
+    background:linear-gradient(90deg,#2f6fed,#59a5ff); transition:width .4s}
 
-  .side{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); display:flex; flex-direction:column; min-height:0}
-  .side h2{font-size:14px; color:var(--muted); font-weight:600; padding:14px 16px 10px}
-  .search{padding:0 16px 10px}
+  /* ===== 布局 ===== */
+  .layout{height:calc(100% - 66px); display:grid; grid-template-columns:352px 1fr; gap:0}
+
+  /* ===== 左侧目录 ===== */
+  .side{
+    background:var(--surface); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; min-height:0;
+  }
+  .side-top{padding:18px 18px 12px; border-bottom:1px solid var(--border); flex-shrink:0}
+  .side-top h2{font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px}
+  .side-top h2::before{content:""; width:4px; height:16px; border-radius:3px; background:var(--primary)}
+  .side-top .hint{font-size:11.5px; color:var(--muted); margin-top:6px}
+  .search{position:relative; margin-top:12px}
   .search input{
-    width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:10px;
-    color:var(--text); padding:9px 12px; font-size:14px; outline:none;
+    width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:9px;
+    padding:9px 12px 9px 34px; font-size:13px; color:var(--text); outline:none;
   }
-  .search input:focus{border-color:var(--accent)}
-  .list{overflow-y:auto; padding:0 12px 14px; max-height:70vh}
-  .item{
-    display:flex; gap:12px; align-items:center; padding:11px 12px; border-radius:10px;
-    cursor:pointer; border:1px solid transparent;
+  .search input:focus{border-color:var(--primary); background:#fff}
+  .search::before{content:"⌕"; position:absolute; left:12px; top:50%; transform:translateY(-52%);
+    font-size:19px; color:var(--muted)}
+  .catalog{overflow-y:auto; padding:10px 12px 24px; flex:1; scrollbar-width:thin}
+
+  .unit{margin-bottom:6px}
+  .unit-head{
+    display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:9px;
+    cursor:pointer; user-select:none;
   }
-  .item:hover{background:var(--panel2)}
-  .item.active{background:var(--panel2); border-color:var(--accent)}
-  .item .no{
-    flex:0 0 28px; height:28px; border-radius:8px; background:var(--bg); color:var(--muted);
-    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;
+  .unit-head:hover{background:var(--surface2)}
+  .unit-head .dot{width:8px; height:8px; border-radius:50%; flex-shrink:0}
+  .unit-head .name{font-size:13px; font-weight:700; flex:1}
+  .unit-head .cnt{font-size:11px; color:var(--muted); background:var(--surface2);
+    padding:2px 7px; border-radius:99px}
+  .unit-head .arrow{font-size:11px; color:var(--muted); transition:transform .2s}
+  .unit.collapsed .arrow{transform:rotate(-90deg)}
+  .unit.collapsed .eps{display:none}
+
+  .eps{padding:2px 0 6px}
+  .ep{
+    display:flex; gap:10px; align-items:center; padding:8px 10px 8px 20px; border-radius:9px;
+    cursor:pointer; border:1px solid transparent; position:relative; transition:.12s;
   }
-  .item.active .no{background:var(--accent); color:#fff}
-  .item .tt{font-size:14px; line-height:1.4}
-  .empty{padding:20px 16px; color:var(--muted); font-size:13px}
+  .ep:hover{background:var(--surface2)}
+  .ep.active{background:var(--primary-soft); border-color:#cfe0ff}
+  .ep .no{
+    flex:0 0 26px; height:26px; border-radius:7px; background:#eef2f8; color:var(--muted);
+    display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700;
+  }
+  .ep.active .no{background:var(--primary); color:#fff}
+  .ep .tt{font-size:12.5px; line-height:1.45; flex:1}
+  .ep.active .tt{color:var(--primary); font-weight:650}
+  .ep .done{flex:0 0 18px; height:18px; border-radius:50%; border:1.5px solid #d5deea;
+    display:flex; align-items:center; justify-content:center; font-size:10px; color:transparent}
+  .ep.watched .done{background:var(--success); border-color:var(--success); color:#fff}
+  .empty{padding:26px 12px; text-align:center; color:var(--muted); font-size:12.5px}
+
+  /* ===== 右侧播放区 ===== */
+  .stage{padding:26px 30px; overflow-y:auto; min-width:0}
+  .stage-inner{max-width:1080px; margin:0 auto}
+  .player{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .screen{position:relative; background:#0b1220}
+  video{width:100%; aspect-ratio:16/9; display:block; max-height:calc(100vh - 300px); background:#0b1220}
+  .lesson{padding:18px 22px 20px}
+  .lesson-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+  .badge{font-size:11.5px; font-weight:700; padding:4px 11px; border-radius:99px; color:#fff}
+  .seq{font-size:12px; color:var(--muted); background:var(--surface2); padding:4px 10px; border-radius:99px}
+  .lesson h3{font-size:20px; font-weight:750; line-height:1.4; letter-spacing:.2px}
+  .lesson .desc{font-size:12.5px; color:var(--muted); margin-top:7px}
+
+  .actions{display:flex; align-items:center; gap:10px; margin-top:18px; flex-wrap:wrap}
+  button{
+    font-family:inherit; font-size:13px; font-weight:600; cursor:pointer;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    padding:9px 16px; border-radius:9px; transition:.15s;
+  }
+  button:hover:not(:disabled){border-color:var(--primary); color:var(--primary)}
+  button:disabled{opacity:.4; cursor:not-allowed}
+  button.primary{background:var(--primary); color:#fff; border-color:var(--primary)}
+  button.primary:hover:not(:disabled){background:#255ed4; color:#fff}
+  .switch{margin-left:auto; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); cursor:pointer}
+  .switch input{accent-color:var(--primary); width:16px; height:16px; cursor:pointer}
+
+  .tabs{margin-top:22px; display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px 20px; box-shadow:var(--shadow)}
+  .card h4{font-size:13px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px}
+  .card h4 span{width:6px; height:6px; border-radius:50%; background:var(--primary)}
+  .tips{font-size:12.5px; color:#4a5a74; line-height:1.9}
+  .tips b{color:var(--text)}
+  .keys{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .keys kbd{font-family:inherit; font-size:11.5px; background:var(--surface2); border:1px solid var(--border);
+    border-bottom-width:2px; border-radius:6px; padding:3px 8px; color:var(--muted)}
+
+  @media (max-width:900px){
+    body{overflow:auto}
+    .layout{height:auto; grid-template-columns:1fr}
+    .side{border-right:none; border-bottom:1px solid var(--border)}
+    .catalog{max-height:340px}
+    .stage{padding:18px}
+    .tabs{grid-template-columns:1fr}
+    .brand .sub{display:none}
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>动画学奥数 · 37 集全</h1>
-  <span class="meta">在线播放 · 支持选集与自动连播</span>
+  <div class="brand">
+    <div class="mark">∑</div>
+    <div>
+      <h1>动画学奥数</h1>
+      <div class="sub">37 集 · 动画化知识点精讲</div>
+    </div>
+  </div>
+  <div class="progress-box">
+    <span class="label">学习进度 <b id="progressText">0/37</b></span>
+    <div class="bar"><i id="progressBar"></i></div>
+  </div>
 </header>
 
-<div class="wrap">
-  <section class="player">
-    <video id="video" controls preload="metadata" playsinline></video>
-    <div class="player-info">
-      <div class="now" id="nowTitle">—</div>
-      <div class="sub" id="nowMeta"></div>
-    </div>
-    <div class="controls">
-      <button id="prevBtn">← 上一集</button>
-      <button id="nextBtn">下一集 →</button>
-      <label class="autoplay"><input type="checkbox" id="autoNext" checked> 播完自动连播下一集</label>
-    </div>
-  </section>
-
+<div class="layout">
   <aside class="side">
-    <h2>选集</h2>
-    <div class="search"><input id="filter" type="text" placeholder="搜索标题关键词…"></div>
-    <div class="list" id="list"></div>
+    <div class="side-top">
+      <h2>课程目录</h2>
+      <div class="hint">按知识点分单元 · 点击课时开始学习</div>
+      <div class="search"><input id="filter" type="text" placeholder="搜索知识点或课时…"></div>
+    </div>
+    <div class="catalog" id="catalog"></div>
   </aside>
+
+  <main class="stage">
+    <div class="stage-inner">
+      <section class="player">
+        <div class="screen">
+          <video id="video" controls preload="metadata" playsinline></video>
+        </div>
+        <div class="lesson">
+          <div class="lesson-top">
+            <span class="badge" id="unitBadge">—</span>
+            <span class="seq" id="seqText">—</span>
+          </div>
+          <h3 id="nowTitle">—</h3>
+          <div class="desc" id="nowDesc">选择一个课时开始学习</div>
+          <div class="actions">
+            <button id="prevBtn">← 上一集</button>
+            <button id="nextBtn" class="primary">下一集 →</button>
+            <button id="markBtn">✓ 标记已学</button>
+            <label class="switch"><input type="checkbox" id="autoNext" checked>播完自动连播</label>
+          </div>
+        </div>
+      </section>
+
+      <div class="tabs">
+        <div class="card">
+          <h4><span></span>学习提示</h4>
+          <div class="tips">
+            建议先<b>独立想一想</b>题目，再看动画讲解；看完后试着用自己的话复述解题思路。
+            每集播完会自动记录学习进度，并连播下一集。
+          </div>
+        </div>
+        <div class="card">
+          <h4><span></span>快捷操作</h4>
+          <div class="keys">
+            <kbd>← 上一集</kbd><kbd>→ 下一集</kbd><kbd>空格 播放/暂停</kbd>
+          </div>
+          <div class="tips" style="margin-top:12px">上次观看的位置会自动保存，下次打开可接着学。</div>
+        </div>
+      </div>
+    </div>
+  </main>
 </div>
 
 <script>
-  // ===== 剧集清单：t=显示标题，f=视频文件名（位于 videos/ 目录） =====
+  // 单元（知识点）定义
+  const UNITS = [
+    {id:1, name:"和差问题", color:"#2f6fed"},
+    {id:2, name:"差倍问题", color:"#18b07a"},
+    {id:3, name:"方程应用", color:"#f59e0b"},
+    {id:4, name:"行程问题", color:"#8b5cf6"},
+    {id:5, name:"相遇问题", color:"#06b6d4"},
+    {id:6, name:"圆柱几何", color:"#ec4899"},
+    {id:7, name:"追及问题", color:"#6366f1"},
+    {id:8, name:"过桥与游戏", color:"#d97706"},
+    {id:9, name:"火车问题", color:"#0ea5e9"},
+    {id:10, name:"植树问题", color:"#65a30d"},
+    {id:11, name:"盈亏问题", color:"#e11d48"},
+    {id:12, name:"等差数列", color:"#7c3aed"},
+    {id:13, name:"和倍问题", color:"#0891b2"}
+  ];
+
+  // 剧集：t=标题, f=视频文件, u=所属单元
   const EPISODES = [
-    {t:"未公布的分数—和差问题二", f:"01.mp4"},
-    {t:"Terry的小秘密—和差问题三", f:"02.mp4"},
-    {t:"学徒阿瓜的一天—和差问题四", f:"03.mp4"},
-    {t:"特殊的新年礼物—差倍问题一", f:"04.mp4"},
-    {t:"进阶训练—差倍问题二", f:"05.mp4"},
-    {t:"巧妙地假设—差倍问题三", f:"06.mp4"},
-    {t:"列方程解应用题一—直接设未知数", f:"07.mp4"},
-    {t:"列方程解应用题二—间接设未知数上", f:"08.mp4"},
-    {t:"列方程解应用题二—间接设未知数下", f:"09.mp4"},
-    {t:"激动不已的周六重逢—行程问题之速度和的秘密", f:"10.mp4"},
-    {t:"运动的世界—行程问题的基本关系", f:"11.mp4"},
-    {t:"并不标准的相遇—三类特殊的相遇问题", f:"12.mp4"},
-    {t:"相遇问题加强篇上—相遇时间的另类求法", f:"13.mp4"},
-    {t:"相遇问题加强篇下—相遇后继续前进", f:"14.mp4"},
-    {t:"旋转柱体—圆柱", f:"15.mp4"},
-    {t:"多角度切割—圆柱的切割", f:"16.mp4"},
-    {t:"奔跑吧，阿飞—追及问题之速度差的秘密", f:"17.mp4"},
-    {t:"复杂追及问题", f:"18.mp4"},
-    {t:"相遇与追及的综合", f:"19.mp4"},
-    {t:"生化危机大逃亡—过桥问题", f:"20.mp4"},
-    {t:"找到关键数—报数游戏", f:"21.mp4"},
-    {t:"列车乘客与另一列车的相遇问题", f:"22.mp4"},
-    {t:"两列火车的相遇问题", f:"23.mp4"},
-    {t:"火车过桥问题", f:"24.mp4"},
-    {t:"勇敢的植物守护者—植树问题一", f:"25.mp4"},
-    {t:"僵尸大军的反扑—植树问题二", f:"26.mp4"},
-    {t:"美砂的开学第一天—盈亏问题一", f:"27.mp4"},
-    {t:"遗忘的账单—盈亏问题二", f:"28.mp4"},
-    {t:"古老而神秘的数字军团", f:"29.mp4"},
-    {t:"找毛球比赛的奖励—盈亏问题三", f:"30.mp4"},
-    {t:"小组内部的编号难题—末项和项数公式", f:"31.mp4"},
-    {t:"阅兵前的选拔—偶数项和奇数项等差数列的求和技巧", f:"32.mp4"},
-    {t:"最终的阅兵式—等差数列之数阵问题", f:"33.mp4"},
-    {t:"采蜜实习生“毛球”—和倍问题一", f:"34.mp4"},
-    {t:"仓库管理员“探探”—和倍问题二", f:"35.mp4"},
-    {t:"毛球和墩墩的出差—和倍问题三", f:"36.mp4"},
-    {t:"进阶训练—和倍问题四", f:"37.mp4"}
+    {t:"未公布的分数—和差问题二", f:"01.mp4", u:1},
+    {t:"Terry的小秘密—和差问题三", f:"02.mp4", u:1},
+    {t:"学徒阿瓜的一天—和差问题四", f:"03.mp4", u:1},
+    {t:"特殊的新年礼物—差倍问题一", f:"04.mp4", u:2},
+    {t:"进阶训练—差倍问题二", f:"05.mp4", u:2},
+    {t:"巧妙地假设—差倍问题三", f:"06.mp4", u:2},
+    {t:"列方程解应用题一—直接设未知数", f:"07.mp4", u:3},
+    {t:"列方程解应用题二—间接设未知数上", f:"08.mp4", u:3},
+    {t:"列方程解应用题二—间接设未知数下", f:"09.mp4", u:3},
+    {t:"激动不已的周六重逢—行程问题之速度和的秘密", f:"10.mp4", u:4},
+    {t:"运动的世界—行程问题的基本关系", f:"11.mp4", u:4},
+    {t:"并不标准的相遇—三类特殊的相遇问题", f:"12.mp4", u:5},
+    {t:"相遇问题加强篇上—相遇时间的另类求法", f:"13.mp4", u:5},
+    {t:"相遇问题加强篇下—相遇后继续前进", f:"14.mp4", u:5},
+    {t:"旋转柱体—圆柱", f:"15.mp4", u:6},
+    {t:"多角度切割—圆柱的切割", f:"16.mp4", u:6},
+    {t:"奔跑吧，阿飞—追及问题之速度差的秘密", f:"17.mp4", u:7},
+    {t:"复杂追及问题", f:"18.mp4", u:7},
+    {t:"相遇与追及的综合", f:"19.mp4", u:7},
+    {t:"生化危机大逃亡—过桥问题", f:"20.mp4", u:8},
+    {t:"找到关键数—报数游戏", f:"21.mp4", u:8},
+    {t:"列车乘客与另一列车的相遇问题", f:"22.mp4", u:9},
+    {t:"两列火车的相遇问题", f:"23.mp4", u:9},
+    {t:"火车过桥问题", f:"24.mp4", u:9},
+    {t:"勇敢的植物守护者—植树问题一", f:"25.mp4", u:10},
+    {t:"僵尸大军的反扑—植树问题二", f:"26.mp4", u:10},
+    {t:"美砂的开学第一天—盈亏问题一", f:"27.mp4", u:11},
+    {t:"遗忘的账单—盈亏问题二", f:"28.mp4", u:11},
+    {t:"古老而神秘的数字军团", f:"29.mp4", u:11},
+    {t:"找毛球比赛的奖励—盈亏问题三", f:"30.mp4", u:11},
+    {t:"小组内部的编号难题—末项和项数公式", f:"31.mp4", u:12},
+    {t:"阅兵前的选拔—偶数项和奇数项等差数列的求和技巧", f:"32.mp4", u:12},
+    {t:"最终的阅兵式—等差数列之数阵问题", f:"33.mp4", u:12},
+    {t:"采蜜实习生“毛球”—和倍问题一", f:"34.mp4", u:13},
+    {t:"仓库管理员“探探”—和倍问题二", f:"35.mp4", u:13},
+    {t:"毛球和墩墩的出差—和倍问题三", f:"36.mp4", u:13},
+    {t:"进阶训练—和倍问题四", f:"37.mp4", u:13}
   ];
 
   const video = document.getElementById("video");
-  const listEl = document.getElementById("list");
+  const catalog = document.getElementById("catalog");
+  const filter = document.getElementById("filter");
   const nowTitle = document.getElementById("nowTitle");
-  const nowMeta = document.getElementById("nowMeta");
+  const nowDesc = document.getElementById("nowDesc");
+  const unitBadge = document.getElementById("unitBadge");
+  const seqText = document.getElementById("seqText");
+  const progressText = document.getElementById("progressText");
+  const progressBar = document.getElementById("progressBar");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
+  const markBtn = document.getElementById("markBtn");
   const autoNext = document.getElementById("autoNext");
-  const filter = document.getElementById("filter");
 
-  let current = Number(localStorage.getItem("aoshu_online_last")) || 0;
+  const KEY_POS = "aoshu_pos";
+  const KEY_DONE = "aoshu_done";
+  const collapsed = new Set();
+
+  let current = Number(localStorage.getItem(KEY_POS)) || 0;
   if (!(current >= 0 && current < EPISODES.length)) current = 0;
+  let watched = new Set();
+  try { watched = new Set(JSON.parse(localStorage.getItem(KEY_DONE) || "[]")); } catch(e) {}
 
-  function renderList(){
+  function unitOf(id){ return UNITS.find(u => u.id === id); }
+  function saveProgress(){
+    localStorage.setItem(KEY_POS, String(current));
+    localStorage.setItem(KEY_DONE, JSON.stringify([...watched]));
+    progressText.textContent = watched.size + "/" + EPISODES.length;
+    progressBar.style.width = (watched.size / EPISODES.length * 100) + "%";
+  }
+
+  function renderCatalog(){
     const kw = filter.value.trim().toLowerCase();
-    listEl.innerHTML = "";
-    EPISODES.forEach((ep, i) => {
-      if (kw && !(ep.t.toLowerCase().includes(kw) || ep.f.toLowerCase().includes(kw))) return;
-      const div = document.createElement("div");
-      div.className = "item" + (i === current ? " active" : "");
-      div.innerHTML = `<span class="no">${String(i+1).padStart(2,"0")}</span><span class="tt">${ep.t}</span>`;
-      div.addEventListener("click", () => load(i));
-      listEl.appendChild(div);
+    catalog.innerHTML = "";
+    let shown = 0;
+    UNITS.forEach(unit => {
+      const indices = EPISODES.map((ep,i)=>({ep,i})).filter(x =>
+        x.ep.u === unit.id &&
+        (!kw || x.ep.t.toLowerCase().includes(kw) || unit.name.toLowerCase().includes(kw))
+      );
+      if (!indices.length) return;
+      shown += indices.length;
+      const wrap = document.createElement("div");
+      wrap.className = "unit" + (collapsed.has(unit.id) ? " collapsed" : "");
+      const head = document.createElement("div");
+      head.className = "unit-head";
+      head.innerHTML = '<span class="dot" style="background:'+unit.color+'"></span>'+
+        '<span class="name">'+unit.name+'</span>'+
+        '<span class="cnt">'+indices.length+' 集</span><span class="arrow">▾</span>';
+      head.addEventListener("click", () => {
+        if (collapsed.has(unit.id)) collapsed.delete(unit.id); else collapsed.add(unit.id);
+        wrap.classList.toggle("collapsed");
+      });
+      wrap.appendChild(head);
+      const box = document.createElement("div");
+      box.className = "eps";
+      indices.forEach(({ep, i}) => {
+        const div = document.createElement("div");
+        div.className = "ep" + (i === current ? " active" : "") + (watched.has(i) ? " watched" : "");
+        div.innerHTML = '<span class="no">'+String(i+1).padStart(2,"0")+'</span>'+
+          '<span class="tt">'+ep.t+'</span><span class="done">✓</span>';
+        div.addEventListener("click", () => load(i));
+        box.appendChild(div);
+      });
+      wrap.appendChild(box);
+      catalog.appendChild(wrap);
     });
-    if (!listEl.children.length){
-      listEl.innerHTML = '<div class="empty">没有匹配的剧集</div>';
-    }
+    if (!shown) catalog.innerHTML = '<div class="empty">没有找到匹配的课时</div>';
+    const active = catalog.querySelector(".ep.active");
+    if (active) active.scrollIntoView({block:"nearest"});
   }
 
   function load(i){
     current = Math.max(0, Math.min(EPISODES.length - 1, i));
     const ep = EPISODES[current];
+    const unit = unitOf(ep.u);
     video.src = "videos/" + ep.f;
-    nowTitle.textContent = `${String(current+1).padStart(2,"0")}. ${ep.t}`;
-    nowMeta.textContent = `共 ${EPISODES.length} 集 · 当前第 ${current+1} 集`;
-    localStorage.setItem("aoshu_online_last", String(current));
-    renderList();
+    nowTitle.textContent = String(current+1).padStart(2,"0") + ". " + ep.t;
+    nowDesc.textContent = "第 " + (current+1) + " 集 / 共 " + EPISODES.length + " 集 · 学完记得复述解题思路";
+    unitBadge.textContent = unit.name;
+    unitBadge.style.background = unit.color;
+    seqText.textContent = "第 " + (current+1) + " 集";
+    markBtn.textContent = watched.has(current) ? "✓ 已学" : "✓ 标记已学";
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === EPISODES.length - 1;
+    localStorage.setItem(KEY_POS, String(current));
+    renderCatalog();
     video.play().catch(()=>{});
+  }
+
+  function markDone(i){
+    watched.add(i);
+    saveProgress();
+    renderCatalog();
+    if (i === current) markBtn.textContent = "✓ 已学";
   }
 
   prevBtn.addEventListener("click", () => load(current - 1));
   nextBtn.addEventListener("click", () => load(current + 1));
+  markBtn.addEventListener("click", () => {
+    if (watched.has(current)) watched.delete(current);
+    else watched.add(current);
+    saveProgress(); renderCatalog(); load(current);
+  });
 
   video.addEventListener("ended", () => {
+    markDone(current);
     if (autoNext.checked && current < EPISODES.length - 1) load(current + 1);
   });
 
@@ -185,8 +386,8 @@
     if (e.key === "ArrowRight") load(current + 1);
   });
 
-  filter.addEventListener("input", renderList);
-
+  filter.addEventListener("input", renderCatalog);
+  saveProgress();
   load(current);
 </script>
 </body>
